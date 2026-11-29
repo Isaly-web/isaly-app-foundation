@@ -94,6 +94,26 @@ Status per app (what is done, what is open) is kept in the platform repository, 
   the help centre and lives in the repository's `docs/` folder, with a short pointer from
   `CLAUDE.md` or `AGENTS.md`.
 
+## Installable app
+
+- Every Isaly app can be installed on a phone or computer as a web app (PWA). This is a
+  requirement for every app, not an option.
+- **Manifest:** `site.webmanifest`, linked from the root document, with `name`, `short_name`, `id`,
+  `start_url`, `display: standalone` and PNG icons at 192 and 512 px. An `apple-touch-icon`,
+  `theme_color`, `background_color` and `scope` are recommended. `start_url` is the page the
+  installed app opens on: the signed-in entry page, or `/` when that page redirects signed-in users.
+- **Install prompt:** the signed-in app shows a dismissible banner that offers installation. It
+  uses the browser's native install prompt where there is one and short manual steps otherwise
+  (iOS: Share, then "Add to Home Screen"). It stays hidden when the app already runs installed,
+  was installed earlier or was dismissed, and stays quiet on desktop browsers that have no native
+  prompt. The dismissed and installed flags live in `localStorage`, read and written inside
+  `try`/`catch` because storage can be unavailable.
+- **No store links:** link to App Store or Google Play only when a real listing exists.
+- **Texts** exist in every language the app has (Swedish and English at least).
+- **Reference implementation:** Coop Chronicle (`src/components/install-app-prompt.tsx` and the
+  pure helper `src/lib/pwa-install.ts`). Copy it as is; only the strings and the manifest values
+  differ per app.
+
 ## Legal
 
 - Every public app has `/privacy`, `/terms` and a public support path, linked from the footer and

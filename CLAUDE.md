@@ -8,6 +8,9 @@ Guidance for Claude Code when working in this repository.
 and the others in the `Isaly-web` organization). See `README.md` for the contents, how apps install
 it and how a release is made.
 
+The Isaly App Foundation rules themselves are in `FOUNDATION.md`: the single source for every app.
+Change a rule there, not in an app's own `CLAUDE.md`.
+
 ## Commands
 
 ```bash
@@ -23,6 +26,8 @@ that the committed `dist/` equals the build output. All blocking.
 
 ## Rules
 
+- `FOUNDATION.md` is public like the rest of the repository: no secrets, keys, project identifiers or
+  internal hostnames. App-specific values stay in the app's repository.
 - Only code that at least two apps use in the same way belongs here. App-specific product logic
   stays in the app.
 - **This repository is public.** Never commit secrets, keys, tokens, passwords, internal

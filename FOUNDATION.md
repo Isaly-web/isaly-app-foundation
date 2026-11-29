@@ -1,0 +1,145 @@
+# Isaly App Foundation
+
+The rules every Isaly app follows. They are requirements, not suggestions. This file is the single
+source: an app's `CLAUDE.md` or `AGENTS.md` points here and does not copy the list. To change a
+rule, change it here (and release shared code if the rule has code in `@isaly/app-foundation`).
+
+This repository is public. Rules are written without secrets, keys, project identifiers or internal
+hostnames; app-specific values stay in each app's own repository.
+
+Shared code (see `README.md`): `@isaly/app-foundation/auth` holds the sign-in rules that must
+behave identically everywhere. Everything else below is a requirement the app implements itself.
+App-specific product logic (matching, bookkeeping, AI features and so on) is out of scope.
+
+Status per app (what is done, what is open) is kept in the platform repository, in
+`docs/foundation/legal-decisions-and-foundation-status.md`.
+
+## Shared account
+
+- All Isaly apps share one Supabase Auth user pool (`auth.users`) in the shared project. Each app
+  owns only its own Postgres schema and its own storage bucket.
+- No app adds triggers on `auth.users`: they would fire for every app's sign-ups. Bootstrap the
+  app's own rows (profile, roles, memberships) in application code, for example in the
+  authentication middleware or through an `ensure_app_account()` function that acts only on
+  `auth.uid()`.
+- Never delete, disable or modify the shared `auth.users` record from an individual app (for
+  example `auth.admin.deleteUser`): it would delete the person's account in every other Isaly app.
+  Removing the shared login is a separate, central process.
+- **"Radera mina uppgifter" (delete my app data).** Every app offers it to signed-in users. It
+  deletes that app's data only: the user's rows in the app's schema and the user's storage objects.
+  Self-service is immediate; a support request is handled within 30 days; the shared Isaly login
+  stays unless the person asks for removal in all apps (also handled within 30 days). Data the app
+  must keep by law (for example bookkeeping) is not deleted, and the privacy policy says so.
+- Any Supabase client an app creates must pass the app's own schema; the default schema belongs to
+  another app.
+
+## Authentication
+
+- Methods: email and password, Google OAuth, password reset (`/reset-password`) and email
+  verification. Redirects use `window.location.origin`, so an app works on its own domain as long as
+  that domain is on the Supabase redirect allowlist. Do not change the project-wide Site URL
+  without checking every app: it is only a fallback shared by all of them.
+- Apple login is a central decision (one Apple Developer account, one provider configuration for
+  all apps). Do not add it per app.
+- **Sign-in behaviour is identical in every app, one account and one experience:**
+  - The page is `/auth` with Sign in and Sign up tabs and a forgot-password mode. Signed-in users
+    are sent to `/`, or back to the page they tried to reach.
+  - **Sign-up with an address that already has an account** (Supabase returns success, sends no
+    email and a user with empty `identities`; see `isExistingAccountSignup`) switches to the
+    Sign-in tab with the message `auth.signup.existing`. Never "check your email", never a dead
+    end. Count no `signup_completed` event for it.
+  - A new sign-up that needs verification shows the "check your email" screen and does not
+    navigate into the protected area (there is no session yet).
+  - Errors go through `authErrorMessage()` (Swedish and English texts for known Supabase errors).
+    Never show a raw provider message. Forgot-password always answers neutrally ("if the account
+    exists …").
+  - The password minimum is 8 characters (`PASSWORD_MIN_LENGTH`, `isNewPasswordLongEnough`). It
+    applies only where a password is chosen (sign-up, reset), never to sign-in, so older accounts
+    with a shorter password can still sign in.
+  - The auth page links `/terms`, `/privacy` and the support address. The funnel events
+    `signup_started` and `signup_completed` are sent as described under Analytics.
+- The auth rules come from `@isaly/app-foundation/auth`. Change them there, release a new version
+  and move the apps to it.
+
+## Feedback and support
+
+- Feedback goes to the shared Isaly Feedback Hub, with one API key per app. Do not build app-local
+  feedback storage.
+- Every public app has a support and contact path that works while logged out: the shared support
+  address via the footer and the auth page.
+
+## Help and documentation
+
+- Every app has an in-app help centre for signed-in users that explains how the app works, written
+  for end users in the app's own language or languages. It is reachable from the navigation or the
+  account page, and a signed-out path to support exists (see above).
+- **Content lives in one typed file** (`src/lib/help/content.ts`): categories, then sections
+  (`id`, `title`, `summary`, `tags`), then blocks (`p`, `ul`, `ol`, `h`, `callout` with
+  `info`/`warn`/`tip`, `faq`, and optionally `code`). The same file exports a flat search index
+  (`buildSearchIndex`) and anchors (`sectionAnchor` = `<categoryId>--<sectionId>`). Keep the
+  structure plain so a translation or a move to MDX stays trivial.
+- **Page and deep links:** a route with search, category navigation and hash deep links. Small
+  `HelpHint` (i) popovers explain a concept in place and link to the full section by anchor.
+- **Rules for the content:** describe only what the app really does. No invented features, limits,
+  prices or legal facts (legal gaps stay `[TODO: …]`). Say plainly that AI output is guidance, not
+  a verdict. No secrets, internal hostnames or admin-only procedures in end-user help (those belong
+  in `docs/`). When a feature changes, update its help section in the same PR.
+- **Language parity:** apps with more than one UI language keep the help content in all of them
+  with identical structure. Swedish is primary.
+- **Tests:** at least a structural test (unique anchors, no empty text, language parity) and a
+  search test.
+- **Optional:** an AI help chat. It must go through the app's AI budget and fail closed; apps
+  without an AI budget skip it.
+- **Developer documentation** (deployment steps, migrations, runbooks, checklists) is separate from
+  the help centre and lives in the repository's `docs/` folder, with a short pointer from
+  `CLAUDE.md` or `AGENTS.md`.
+
+## Legal
+
+- Every public app has `/privacy`, `/terms` and a public support path, linked from the footer and
+  from the sign-up and login page.
+- The privacy page lists only subprocessors the code actually uses.
+- Legal facts Isaly has not supplied stay as visible `[TODO: …]` markers. Do not replace a marker
+  with invented legal text.
+
+## Email
+
+- Every email that can be unsubscribed from (that is, not an authentication email) has a
+  per-address unsubscribe token, a link to the public `/unsubscribe` page, and the headers
+  `List-Unsubscribe` and `List-Unsubscribe-Post: List-Unsubscribe=One-Click` (RFC 8058).
+- Suppressed addresses are never emailed.
+- Transactional mail the user needs to receive (for example invoices) is not marketing; keep the
+  distinction explicit in the app.
+
+## Webhooks and cron
+
+- Never use a Supabase publishable (anon) key as webhook or cron authentication: it is public.
+- Server-to-server routes authenticate with a dedicated secret in a header (`x-import-secret`) or
+  the service-role key, compared in constant time. Signed provider webhooks (for example Stripe)
+  use the provider's own signature check instead.
+
+## Domains
+
+- Production apps use a subdomain of `isaly.se`. Moving an app to its domain needs, outside the
+  repository: the domain on the hosting project and its DNS record, the public app URL variables,
+  the domain on the Supabase redirect allowlist, and every scheduled job that calls the app by
+  absolute URL pointed at the new domain.
+- Password reset, email verification and Google OAuth redirect back to `window.location.origin`;
+  the allowlist entry covers all three.
+
+## Analytics
+
+- The shared funnel event names are fixed: `landing_view`, `signup_started`, `signup_completed`,
+  `onboarding_completed`, `first_core_action`, in that order. App-specific events may be added but
+  must not rename these.
+
+## Pull requests and CI
+
+- Every app uses the same PR template (`.github/pull_request_template.md`): summary, testing, an
+  Isaly App Foundation checklist (shared account, secrets and webhooks, legal and email, AI) and
+  deployment notes. Copy it unchanged to a new app and fill in the checklist in each PR.
+- Every PR runs, and must pass, formatting (`prettier --check`), lint (`eslint --max-warnings 0`),
+  tests, typecheck and build. All steps are blocking. New code must not add lint errors or
+  warnings.
+- Migrations that touch the shared database are applied by hand and each has a rollback and a
+  read-only drift check; never use `supabase db push` against the shared project.

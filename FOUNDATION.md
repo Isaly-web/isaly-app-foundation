@@ -99,8 +99,9 @@ Status per app (what is done, what is open) is kept in the platform repository, 
 - Every Isaly app can be installed on a phone or computer as a web app (PWA). This is a
   requirement for every app, not an option.
 - **Manifest:** `site.webmanifest`, linked from the root document, with `name`, `short_name`, `id`,
-  `start_url` (the signed-in entry page), `scope`, `display: standalone`, `theme_color`,
-  `background_color`, and PNG icons at 192 and 512 px (plus an `apple-touch-icon`).
+  `start_url`, `display: standalone` and PNG icons at 192 and 512 px. An `apple-touch-icon`,
+  `theme_color`, `background_color` and `scope` are recommended. `start_url` is the page the
+  installed app opens on: the signed-in entry page, or `/` when that page redirects signed-in users.
 - **Install prompt:** the signed-in app shows a dismissible banner that offers installation. It
   uses the browser's native install prompt where there is one and short manual steps otherwise
   (iOS: Share, then "Add to Home Screen"). It stays hidden when the app already runs installed,

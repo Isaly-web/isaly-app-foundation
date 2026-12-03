@@ -122,6 +122,44 @@ Status per app (what is done, what is open) is kept in the platform repository, 
 - Legal facts Isaly has not supplied stay as visible `[TODO: …]` markers. Do not replace a marker
   with invented legal text.
 
+## Public pages and discoverability
+
+- **Every public app has a public landing page at `/`**, rendered on the server so search engines
+  and link previews see the content. Signed-in users are sent straight on to the signed-in entry
+  page; signed-out visitors see the landing page, never a bare redirect to `/auth`. The page says,
+  in the app's primary language, who the app is for, what it does and what makes it different, and
+  has one clear call to action (sign up). It links `/privacy`, `/terms`, the help centre and the
+  support path, and sends `landing_view` (see Analytics).
+- **Only real facts:** the landing page and every public page follow the help-centre content
+  rules: no invented features, customers, reviews, prices or comparisons. A price is shown only
+  once Isaly has decided it.
+- **Public help:** the help centre content (see Help and documentation) is also reachable signed
+  out, as public server-rendered pages with one URL per section, so the articles can be found by
+  search. In-app links and `HelpHint` anchors keep working. Sections that only make sense signed in
+  may stay private.
+- **Feature pages (optional):** a short public page per main feature or common question (for
+  example "moving from another system"), each aimed at one search query and linking to sign-up and
+  to the matching help section. Same content rules as above.
+- **Technical basics, required on every public app:**
+  - `robots.txt` that allows the public pages, disallows signed-in and API routes, and names the
+    sitemap.
+  - `sitemap.xml` listing every public URL (landing, feature pages, public help, `/privacy`,
+    `/terms`), generated from the routes and help content, not maintained by hand.
+  - A unique `<title>` and `meta description` per public page, a canonical URL on the app's
+    production domain, and `lang` on `<html>` matching the page's language.
+  - Open Graph and Twitter tags (`og:title`, `og:description`, `og:url`, `og:image` at 1200×630
+    px, `twitter:card` = `summary_large_image`), so shared links show a preview.
+  - Structured data (JSON-LD `SoftwareApplication` on the landing page, `FAQPage` where a public
+    page has FAQ blocks), with only facts that are true.
+  - Signed-in pages, `/auth`, invitation and token links, API routes and preview deployments are
+    `noindex` (preview domains via `X-Robots-Tag` or the hosting platform's setting).
+- **Search consoles:** each production domain is verified in Google Search Console and Bing
+  Webmaster Tools and its sitemap submitted. The verification value (DNS record or meta tag) is
+  not a secret, but it is app-specific and stays in the app's repository, not here.
+- **Launch readiness:** an app is promoted to the public (announcements, directories, outreach)
+  only when its legal pages have no open `[TODO: …]` markers, the support path works and the
+  funnel events are sent.
+
 ## Email
 
 - Every email that can be unsubscribed from (that is, not an authentication email) has a

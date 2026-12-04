@@ -243,8 +243,13 @@ use they have, how much they have used and why a request was carried out or refu
 ## Pull requests and CI
 
 - Every app uses the same PR template (`.github/pull_request_template.md`): summary, testing, an
-  Isaly App Foundation checklist (shared account, secrets and webhooks, legal and email, AI,
-  including AI usage and quotas) and deployment notes. Copy it unchanged to a new app and fill in the checklist in each PR.
+  Isaly App Foundation checklist (shared account, secrets and webhooks, legal and email, public
+  pages and discoverability, AI, including AI usage and quotas) and deployment notes. Copy it
+  unchanged to a new app and fill in the checklist in each PR.
+- The public pages item reads: "Public pages follow 'Public pages and discoverability' (only real
+  facts; new public URLs in the sitemap; signed-in, `/auth`, invite/token and API routes
+  `noindex`; title, description, canonical and OG tags per public page) — or N/A: no public page
+  or route change". It sits under **User-facing**, before the language line.
 - Every PR runs, and must pass, formatting (`prettier --check`), lint (`eslint --max-warnings 0`),
   tests, typecheck and build. All steps are blocking. New code must not add lint errors or
   warnings.

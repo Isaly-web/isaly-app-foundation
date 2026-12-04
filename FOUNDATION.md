@@ -149,7 +149,8 @@ use they have, how much they have used and why a request was carried out or refu
   requirement for every app, not an option.
 - **Manifest:** `site.webmanifest`, linked from the root document, with `name`, `short_name`, `id`,
   `start_url`, `display: standalone` and PNG icons at 192 and 512 px. An `apple-touch-icon`,
-  `theme_color`, `background_color` and `scope` are recommended. `start_url` is the page the
+  `theme_color`, `background_color` and `scope` are recommended, as is a 512 px
+  `maskable` icon with the motif inside the central 80 % so Android can crop it to any shape. `start_url` is the page the
   installed app opens on: the signed-in entry page, or `/` when that page redirects signed-in users.
 - **Install prompt:** the signed-in app shows a dismissible banner that offers installation. It
   uses the browser's native install prompt where there is one and short manual steps otherwise

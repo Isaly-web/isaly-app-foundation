@@ -94,6 +94,55 @@ Status per app (what is done, what is open) is kept in the platform repository, 
   the help centre and lives in the repository's `docs/` folder, with a short pointer from
   `CLAUDE.md` or `AGENTS.md`.
 
+## AI usage and quotas
+
+Applies to every app that makes AI requests on a user's behalf. Users can always see how much AI
+use they have, how much they have used and why a request was carried out or refused.
+
+- **One entry, checked on the server.** Every AI request goes through the app's shared AI gateway,
+  which respects the app's global request budget and fails closed. Allowances are enforced on the
+  server; the browser is never the only check.
+- **Reserve before sending.** A request takes its place in the allowance in one atomic step (a
+  database function under a lock, or an equivalent conditional write) before anything is sent to
+  the provider, so concurrent requests can never take more places than the allowance has. A
+  request refused before it is sent costs the user nothing.
+- **Only successful calls count, and never twice.** A provider error, a timeout, a refusal by the
+  global budget or an answer the feature cannot use does not count. Each call has one id: a
+  gateway resend belongs to the same call. A reservation that is never finished expires and stops
+  counting.
+- **Record every call.** User, the unit the allowance belongs to (user, household or
+  organisation), plan or tier, feature, the model that actually answered, input tokens, output
+  tokens (and reasoning tokens where the provider reports them), total tokens, attempts, time,
+  status and a categorical failure reason. Token counts come from the provider's response, never
+  from estimates. Never store a prompt, an image, an answer or provider error text.
+- **Calls and tokens are two measures.** Allowances count calls. Token-based limits are introduced
+  only after a written proposal of their consequences has been approved.
+- **Allowances follow the plan.** The limits per plan have one definition (configuration or a code
+  constant), and the pricing page shows the same numbers. Nothing is unlimited. A plan change
+  applies from the next request. Where a feature can run on more than one model, each model has
+  its own allowance per plan: the app checks the model it intends to use, may switch only to a
+  model the plan includes that is not more expensive, and records the model that answered.
+- **Reset.** Allowances run per calendar month in one documented time zone, and the app shows the
+  reset date.
+- **Privacy.** The usage records are server-only (no privileges for the API roles). A user sees
+  their own usage, or the totals of the household or organisation the allowance belongs to, never
+  another person's calls.
+- **Usage view.** A signed-in page shows the plan; per feature or model the calls used of the
+  limit with a progress bar and what is left (or "limit reached" / "not in your plan"); tokens in
+  and out; tokens per model; the period's total tokens; the reset date; and a short explanation of
+  the difference between calls and tokens. The help centre explains it too.
+- **Messages where the action is.** Next to the AI action, without blocking the normal flow: only a
+  few left, limit reached (with the reset date), not in the plan, and which model was used instead
+  when the app switched. A technical failure says to try again later and that nothing was counted.
+  Provider errors and plan limits are separate messages. All in every UI language.
+- **Operator insight.** Telemetry per call with feature, model, outcome, token counts and an
+  estimated cost from a per-model price table whose prices are marked as confirmed or not (never
+  user content). Where an app has no admin tooling to change limits per plan or to see cost and
+  usage per model and per user, the owner gets a proposal for it.
+- **Tests.** At least: a full allowance, one nearly used up, one used up, the switch to another
+  model (if the app has one), every model used up, a provider failure, concurrent requests against
+  a real database, a new month, a plan change and token counts that differ between models.
+
 ## Installable app
 
 - Every Isaly app can be installed on a phone or computer as a web app (PWA). This is a
@@ -194,8 +243,8 @@ Status per app (what is done, what is open) is kept in the platform repository, 
 ## Pull requests and CI
 
 - Every app uses the same PR template (`.github/pull_request_template.md`): summary, testing, an
-  Isaly App Foundation checklist (shared account, secrets and webhooks, legal and email, AI) and
-  deployment notes. Copy it unchanged to a new app and fill in the checklist in each PR.
+  Isaly App Foundation checklist (shared account, secrets and webhooks, legal and email, AI,
+  including AI usage and quotas) and deployment notes. Copy it unchanged to a new app and fill in the checklist in each PR.
 - Every PR runs, and must pass, formatting (`prettier --check`), lint (`eslint --max-warnings 0`),
   tests, typecheck and build. All steps are blocking. New code must not add lint errors or
   warnings.

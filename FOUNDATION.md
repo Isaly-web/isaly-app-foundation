@@ -157,11 +157,32 @@ use they have, how much they have used and why a request was carried out or refu
   was installed earlier or was dismissed, and stays quiet on desktop browsers that have no native
   prompt. The dismissed and installed flags live in `localStorage`, read and written inside
   `try`/`catch` because storage can be unavailable.
+- **Service worker:** served from the site root (`/sw.js`, scope `/`) and registered only in
+  production builds and secure contexts (HTTPS; `localhost` for local tests). Its script carries
+  the deployment id as version, so every deploy installs a new worker, and old caches are deleted
+  when it activates.
+- **Offline and caching:** pages always go to the network; offline, a static, bilingual
+  `/offline.html` (`noindex`) is shown. Signed-in pages and user data are never cached, so nothing
+  private stays on a shared device. Hashed build assets may be cache-first, fonts and icons
+  stale-while-revalidate. API routes, server functions, the database, other origins and non-GET
+  requests pass straight through.
+- **Updates:** a new worker waits until the user accepts; the app then shows a translated notice
+  with an update button that activates it and reloads the page once (never on the first install).
+  Installed apps look for an update when they return to the foreground.
+- **Push notifications:** the worker handles `push` (a JSON payload with title, body and URL) and
+  `notificationclick` (opens only same-origin URLs). An app asks for permission only after a user
+  action, stores subscriptions server-side and keeps VAPID keys in its environment. iOS delivers
+  push only to an app added to the Home Screen (iOS 16.4 or later).
+- **Help:** the help centre has a section on installing the app on iPhone, Android and a computer,
+  and says what works offline.
+- **Tests:** the manifest's required fields and icons, and that the worker never handles API
+  routes, server functions, other origins or non-GET requests.
 - **No store links:** link to App Store or Google Play only when a real listing exists.
 - **Texts** exist in every language the app has (Swedish and English at least).
-- **Reference implementation:** Coop Chronicle (`src/components/install-app-prompt.tsx` and the
-  pure helper `src/lib/pwa-install.ts`). Copy it as is; only the strings and the manifest values
-  differ per app.
+- **Reference implementation:** Coop Chronicle: `src/components/install-app-prompt.tsx` and the
+  pure helper `src/lib/pwa-install.ts` (install prompt), `src/lib/service-worker.ts` with the route
+  `src/routes/sw[.]js.ts` (worker), `src/lib/pwa-update.ts` (registration and updates) and
+  `public/offline.html`. Copy it as is; only the strings and the manifest values differ per app.
 
 ## Legal
 

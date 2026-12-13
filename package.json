@@ -1,6 +1,6 @@
 {
   "name": "@isaly/app-foundation",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Code shared by every Isaly app (Isaly App Foundation).",
   "type": "module",
@@ -16,6 +16,10 @@
     "./auth": {
       "types": "./dist/auth.d.ts",
       "default": "./dist/auth.js"
+    },
+    "./ai": {
+      "types": "./dist/ai.d.ts",
+      "default": "./dist/ai.js"
     }
   },
   "scripts": {

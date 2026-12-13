@@ -143,6 +143,73 @@ use they have, how much they have used and why a request was carried out or refu
   model (if the app has one), every model used up, a provider failure, concurrent requests against
   a real database, a new month, a plan change and token counts that differ between models.
 
+## Plans, subscriptions and payments
+
+Applies to every app that sells a paid plan. Which plans exist, what each includes, the prices and
+the trial length are Isaly's product decisions and live in the app; these are the rules for how
+selling them is built.
+
+- **One unit, one source of truth.** A plan belongs to one unit: a user, a household or an
+  organisation. It is stored in the app's own schema. The payment provider (Stripe) is the source
+  of truth for money; the app's database holds the entitlement derived from it. Only the server
+  (the webhook and server functions using the service role) writes plan and billing columns. The
+  API roles have no privilege to change them, and a test or drift check proves it.
+- **One function decides the plan.** A pure function turns the stored row into the effective plan
+  and its status (free, trial, paid, paused, cancelling, ended) with the date that status ends.
+  Every gate (features, history window, AI allowance) asks that function; there is no second path.
+- **Billing data is server-only.** Provider ids (customer, subscription, price), the provider's
+  status, the period end and payment failures live in a separate table with RLS on, no policies and
+  no privileges for the API roles. The browser gets only what the UI needs (plan, status, dates,
+  interval), never a provider id.
+- **Pay through the provider's hosted pages.** Payment happens only in the provider's hosted
+  Checkout; card changes, invoices and receipts in its customer portal. Sessions are created on the
+  server, only for the person who pays for the unit (the payer on record). A unit that already pays
+  is sent to the portal, never into a second subscription.
+- **Webhook.** One POST-only route whose signature is checked on the raw body before anything else
+  (see Webhooks and cron). Processing is idempotent: event ids are stored once the write has
+  succeeded. Handlers fetch the current subscription and write absolute state, so replayed and
+  out-of-order events end in the same result. A failure answers 5xx so the provider retries;
+  missing configuration answers "not configured" and writes nothing.
+- **Prices.** Consumer prices are shown including VAT, from one constant shared by the pricing
+  page, the help centre and the legal pages. The provider's prices are created tax-inclusive with
+  exactly those amounts. A price is shown only once Isaly has decided it (see Public pages and
+  discoverability). Test and live mode have separate prices; a customer id from the other mode is
+  ignored, never reused.
+- **Trials and unpaid access.** A trial (or a beta period) may give the paid plan's features, but
+  not its AI allowance: unpaid use has its own, smaller allowance (see AI usage and quotas).
+  Starting to pay during a trial keeps the free days that are left where the provider allows it.
+- **Lifecycle.** Cancelling takes effect at the end of the paid period. After a failed payment the
+  plan stays on for a documented grace period, the payer is told how to fix it, and the unit then
+  moves to Free by itself. Pausing, where offered, has a maximum length and ends by itself. Users
+  are reminded before a free period ends (in the app; by email or push only if they allow it).
+- **Nothing is deleted when a plan lapses.** A lower plan only gates: it hides or limits, it never
+  removes the user's data.
+- **Account deletion and payer changes.** "Radera mina uppgifter" first ends any subscription the
+  person pays for, and fails closed: if the provider cannot be reached, nothing is deleted and the
+  person can try again. Nobody is charged for a unit they no longer run, and nobody sees or
+  inherits another person's payment method.
+- **Right of withdrawal.** The app implements the right of withdrawal exactly as the terms state it
+  (the period, and what is refunded once a payment has been taken), and confirms it by email. The
+  terms text is Isaly's (see Legal).
+- **Messages.** Plan limits and payment problems are shown where the user is, in every UI language,
+  never as raw provider text. In a shared unit, members who do not pay see that there is a payment
+  problem and who can fix it.
+- **Analytics.** The browser sends the payment funnel events `checkout_started`,
+  `checkout_completed`, `checkout_cancelled` and `billing_portal_opened` with categorical
+  properties only: no amounts, dates or anything that identifies the payer. Whether a payment went
+  through is known only to the webhook.
+- **Legal pages.** Once payments are live, the privacy page lists the payment provider as a
+  subprocessor and the terms state the price, renewal, cancellation and withdrawal.
+- **Tests.** At least: the plan function for every status and its boundaries, the mapping from the
+  provider's subscription to the entitlement, a webhook with a bad signature, a replayed and an
+  out-of-order event, the grace period, the API roles' missing privileges on plan and billing
+  columns, and a plan change reaching the AI allowance on the next request.
+- **Reference implementation:** Coop Chronicle: `src/lib/plan.ts` (plan function and allowances),
+  `src/lib/pricing.ts`, `src/lib/stripe-billing.ts` (provider-to-entitlement mapping),
+  `src/lib/billing.functions.ts` (Checkout and portal), `src/lib/stripe-webhook.functions.ts` with
+  the route `src/routes/api/public/hooks/stripe.ts`, `src/lib/billing-lifecycle.ts`,
+  `src/lib/withdrawal.ts`, `src/components/subscription-card.tsx` and `docs/stripe-billing-plan.md`.
+
 ## Installable app
 
 - Every Isaly app can be installed on a phone or computer as a web app (PWA). This is a
@@ -266,12 +333,17 @@ use they have, how much they have used and why a request was carried out or refu
 
 - Every app uses the same PR template (`.github/pull_request_template.md`): summary, testing, an
   Isaly App Foundation checklist (shared account, secrets and webhooks, legal and email, public
-  pages and discoverability, AI, including AI usage and quotas) and deployment notes. Copy it
+  pages and discoverability, AI, including AI usage and quotas, plans and payments) and deployment
+  notes. Copy it
   unchanged to a new app and fill in the checklist in each PR.
 - The public pages item reads: "Public pages follow 'Public pages and discoverability' (only real
   facts; new public URLs in the sitemap; signed-in, `/auth`, invite/token and API routes
   `noindex`; title, description, canonical and OG tags per public page) — or N/A: no public page
   or route change". It sits under **User-facing**, before the language line.
+- The plans item reads: "Plans and payments follow 'Plans, subscriptions and payments' (plan and
+  billing columns written by the server only; one plan function; webhook signed and idempotent;
+  prices from the shared constant; nothing deleted when a plan lapses) — or N/A: no plan, price or
+  payment change". It sits in its own **Plans and payments** section, after **AI**.
 - Every PR runs, and must pass, formatting (`prettier --check`), lint (`eslint --max-warnings 0`),
   tests, typecheck and build. All steps are blocking. New code must not add lint errors or
   warnings.

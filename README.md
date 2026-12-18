@@ -14,6 +14,7 @@ copying it.
 | Import                       | Contents                                                                                                                                                                  |
 | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `@isaly/app-foundation/auth` | `PASSWORD_MIN_LENGTH` (8), `isNewPasswordLongEnough`, `authErrorKey`, `authErrorMessage`, `isExistingAccountSignup`, `AUTH_ERROR_KEYS`, `AUTH_MESSAGES` (Swedish/English) |
+| `@isaly/app-foundation/ai`   | `AI_MODEL_PRICES`, `aiModelPrice`, `estimateAiCostUsd` (the shared price table), `isModelName`, `AI_RETIRED_MODELS`, `isRetiredModel`, `bareModelId`                      |
 
 Everything is pure and isomorphic: no Supabase import, no React, no environment variables, no
 secrets. It runs in the browser and on the server.
@@ -21,6 +22,24 @@ secrets. It runs in the browser and on the server.
 Not in it (yet): pages and components (`/auth`, `/reset-password`), because the apps use different
 route names and i18n solutions; `webhook-auth.server.ts` and `email-unsubscribe.ts`, which are the
 next candidates.
+
+## AI model prices
+
+`AI_MODEL_PRICES` is the one price table for every app's AI telemetry (Foundation, "AI usage and
+quotas"): US dollars per million tokens, reasoning tokens billed as output. It only estimates cost
+for the operator. A price is `confirmed: true` once Isaly has checked it against the provider's
+price list; until then it is `confirmed: false` and Analytics Hub shows it as an estimate. A model
+that is not listed gets no estimate.
+
+To add a model or change a price: edit `src/ai-pricing.ts`, release a new version, and move the
+apps to it. Prices are public facts, so they belong in this public repository.
+
+```ts
+import { estimateAiCostUsd, aiModelPrice } from "@isaly/app-foundation/ai";
+
+const costUsd = estimateAiCostUsd(model, { inputTokens, outputTokens, thinkingTokens });
+const confirmed = aiModelPrice(model)?.confirmed ?? false;
+```
 
 ## The password rule
 

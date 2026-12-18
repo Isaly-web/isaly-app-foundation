@@ -8,7 +8,9 @@ This repository is public. Rules are written without secrets, keys, project iden
 hostnames; app-specific values stay in each app's own repository.
 
 Shared code (see `README.md`): `@isaly/app-foundation/auth` holds the sign-in rules that must
-behave identically everywhere. Everything else below is a requirement the app implements itself.
+behave identically everywhere, and `@isaly/app-foundation/ai` the AI model prices and model-name
+checks every app's AI gateway uses. Everything else below is a requirement the app implements
+itself.
 App-specific product logic (matching, bookkeeping, AI features and so on) is out of scope.
 
 Status per app (what is done, what is open) is kept in the platform repository, in
@@ -102,6 +104,20 @@ use they have, how much they have used and why a request was carried out or refu
 - **One entry, checked on the server.** Every AI request goes through the app's shared AI gateway,
   which respects the app's global request budget and fails closed. Allowances are enforced on the
   server; the browser is never the only check.
+- **AI runs in the app's own server code.** The gateway and every AI feature run in the app's
+  server functions and API routes on the app's hosting (Vercel), deployed with the app and checked
+  by its CI. Not in Supabase Edge Functions: those deploy separately, keep their own secrets and are
+  not type-checked with the app, so the same gateway would be configured twice. The provider keys,
+  model settings and Analytics Hub key are server-side environment variables of the app (never
+  `VITE_`-prefixed). Work the database starts (for example a trigger after an insert) calls an app
+  API route authenticated as in "Webhooks and cron".
+- **Model choice in one place.** The gateway picks the model per feature from the environment (a
+  feature's own setting, then the app's shared setting, then one default in code). A value that is
+  not a model name or names a retired model is skipped and logged by setting name only
+  (`isModelName`, `isRetiredModel` from `@isaly/app-foundation/ai`).
+- **Resend only what the provider says to retry.** A provider answer that means "briefly
+  unavailable" (HTTP 500, 502, 503, 504; Anthropic 529) may be sent once more within the feature's
+  time limit, as the same call. Never resend a timeout, a 429, another 4xx or an unusable answer.
 - **Reserve before sending.** A request takes its place in the allowance in one atomic step (a
   database function under a lock, or an equivalent conditional write) before anything is sent to
   the provider, so concurrent requests can never take more places than the allowance has. A
@@ -137,7 +153,10 @@ use they have, how much they have used and why a request was carried out or refu
   Provider errors and plan limits are separate messages. All in every UI language.
 - **Operator insight.** Telemetry per call with feature, model, outcome, token counts and an
   estimated cost from a per-model price table whose prices are marked as confirmed or not (never
-  user content). Where an app has no admin tooling to change limits per plan or to see cost and
+  user content). The price table is shared: `AI_MODEL_PRICES` and `estimateAiCostUsd` in
+  `@isaly/app-foundation/ai`, never an app's own copy. An app that starts using a model adds its
+  price there first. The event names are `ai_call` (one per call) and `ai_quota_denied` (one per
+  call refused before it was sent), so Analytics Hub shows every app the same way. Where an app has no admin tooling to change limits per plan or to see cost and
   usage per model and per user, the owner gets a proposal for it.
 - **Tests.** At least: a full allowance, one nearly used up, one used up, the switch to another
   model (if the app has one), every model used up, a provider failure, concurrent requests against

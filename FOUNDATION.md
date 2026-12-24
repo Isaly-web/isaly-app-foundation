@@ -221,7 +221,9 @@ selling them is built.
   (the period, and what is refunded once a payment has been taken), and confirms it by email. The
   terms text is Isaly's (see Legal). The shared rules:
   - **Period:** 14 days from the purchase, the day of purchase not counted, in Swedish time. Free days
-    do not move the last day. The terms, the Checkout text and the code give the same last day.
+    do not move the last day. A last day on a Saturday, Sunday or Swedish public holiday (Midsummer
+    Eve, Christmas Eve and New Year's Eve included) moves to the next working day. The terms, the
+    Checkout text and the code follow the same rule, and the account shows the last day as a date.
   - **What the buyer pays:** nothing if no payment has been taken. After a payment, the days used in
     proportion to the full price, the day of the payment included; the rest is refunded to the same
     payment method. Example: 49 kr for 28 days, withdrawn on day 4: 7 kr is kept, 42 kr refunded.

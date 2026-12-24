@@ -220,8 +220,8 @@ selling them is built.
 - **Right of withdrawal.** The app implements the right of withdrawal exactly as the terms state it
   (the period, and what is refunded once a payment has been taken), and confirms it by email. The
   terms text is Isaly's (see Legal). The shared rules:
-  - **Period:** 14 days from the purchase, the day of purchase not counted, in Swedish time. The
-    terms, the Checkout text and the code give the same last day, also when there were free days.
+  - **Period:** 14 days from the purchase, the day of purchase not counted, in Swedish time. Free days
+    do not move the last day. The terms, the Checkout text and the code give the same last day.
   - **What the buyer pays:** nothing if no payment has been taken. After a payment, the days used in
     proportion to the full price, the day of the payment included; the rest is refunded to the same
     payment method. Example: 49 kr for 28 days, withdrawn on day 4: 7 kr is kept, 42 kr refunded.

@@ -194,6 +194,16 @@ selling them is built.
   exactly those amounts. A price is shown only once Isaly has decided it (see Public pages and
   discoverability). Test and live mode have separate prices; a customer id from the other mode is
   ignored, never reused.
+- **How the buyer pays.** The same in every app, unless Isaly decides otherwise for one of them:
+  - Pro is paid in advance, per month or per year, and renews automatically until it is cancelled.
+    The buyer gets a receipt by email and finds invoices and card changes in the customer portal.
+  - Before paying, the buyer ticks a required box in Checkout: they accept the terms, ask for the
+    plan to start at once, and understand that they pay for the time used if they withdraw. The
+    provider records the acceptance. Without that request the law does not allow a charge for the
+    time used. The text next to the pay button says that the plan renews and how to withdraw.
+  - With free days left, nothing is taken until they run out.
+  - Cancelling refunds no unused time, except where the law requires it or under the right of
+    withdrawal.
 - **Trials and unpaid access.** A trial (or a beta period) may give the paid plan's features, but
   not its AI allowance: unpaid use has its own, smaller allowance (see AI usage and quotas).
   Starting to pay during a trial keeps the free days that are left where the provider allows it.
@@ -209,25 +219,47 @@ selling them is built.
   inherits another person's payment method.
 - **Right of withdrawal.** The app implements the right of withdrawal exactly as the terms state it
   (the period, and what is refunded once a payment has been taken), and confirms it by email. The
-  terms text is Isaly's (see Legal).
+  terms text is Isaly's (see Legal). The shared rules:
+  - **Period:** 14 days from the purchase, the day of purchase not counted, in Swedish time. Free days
+    do not move the last day. A last day on a Saturday, Sunday or Swedish public holiday (Midsummer
+    Eve, Christmas Eve and New Year's Eve included) moves to the next working day. The terms, the
+    Checkout text and the code follow the same rule, and the account shows the last day as a date.
+  - **What the buyer pays:** nothing if no payment has been taken. After a payment, the days used in
+    proportion to the full price, the day of the payment included; the rest is refunded to the same
+    payment method. Example: 49 kr for 28 days, withdrawn on day 4: 7 kr is kept, 42 kr refunded.
+  - **The function** (distansavtalslagen 2005:59, 2 kap. 10 a §): a clearly labelled button in the
+    account ("Ångra köpet här"), visible through the whole period, also while new sales are closed.
+    The buyer states or confirms their name, the purchase and the email address for the receipt,
+    sees the refund, and confirms.
+  - **Order:** refund first, then end the subscription at once, then send the receipt. What is
+    already refunded is read from the provider and subtracted, so a retry never refunds twice. If a
+    step fails the buyer is told what happened and how to reach support, and the time of the attempt
+    is logged.
+  - **The receipt** is transactional email, sent without delay, with the buyer's name, the purchase,
+    the refund and the date and time the withdrawal was received. If it cannot be sent, the app
+    shows the same facts and says so.
 - **Messages.** Plan limits and payment problems are shown where the user is, in every UI language,
   never as raw provider text. In a shared unit, members who do not pay see that there is a payment
   problem and who can fix it.
 - **Analytics.** The browser sends the payment funnel events `checkout_started`,
-  `checkout_completed`, `checkout_cancelled` and `billing_portal_opened` with categorical
-  properties only: no amounts, dates or anything that identifies the payer. Whether a payment went
-  through is known only to the webhook.
+  `checkout_completed`, `checkout_cancelled`, `billing_portal_opened`, `withdrawal_started` and
+  `withdrawal_completed` with categorical properties only: no amounts, dates or anything that
+  identifies the payer. Whether a payment went through is known only to the webhook.
 - **Legal pages.** Once payments are live, the privacy page lists the payment provider as a
   subprocessor and the terms state the price, renewal, cancellation and withdrawal.
 - **Tests.** At least: the plan function for every status and its boundaries, the mapping from the
   provider's subscription to the entitlement, a webhook with a bad signature, a replayed and an
-  out-of-order event, the grace period, the API roles' missing privileges on plan and billing
-  columns, and a plan change reaching the AI allowance on the next request.
+  out-of-order event, the grace period, the withdrawal's last day and refund, a repeated withdrawal
+  after a half-finished one, the API roles' missing privileges on plan and billing columns, and a
+  plan change reaching the AI allowance on the next request.
 - **Reference implementation:** Coop Chronicle: `src/lib/plan.ts` (plan function and allowances),
   `src/lib/pricing.ts`, `src/lib/stripe-billing.ts` (provider-to-entitlement mapping),
   `src/lib/billing.functions.ts` (Checkout and portal), `src/lib/stripe-webhook.functions.ts` with
   the route `src/routes/api/public/hooks/stripe.ts`, `src/lib/billing-lifecycle.ts`,
   `src/lib/withdrawal.ts`, `src/components/subscription-card.tsx` and `docs/stripe-billing-plan.md`.
+  For the withdrawal function and its receipt: Isaly Food, `src/lib/withdrawal.ts`,
+  `src/lib/withdrawal.functions.ts`, `src/lib/withdrawal-email.ts` and
+  `src/components/WithdrawalSection.tsx`.
 
 ## Installable app
 
@@ -323,6 +355,10 @@ selling them is built.
   per-address unsubscribe token, a link to the public `/unsubscribe` page, and the headers
   `List-Unsubscribe` and `List-Unsubscribe-Post: List-Unsubscribe=One-Click` (RFC 8058).
 - Suppressed addresses are never emailed.
+- Each app sends with its own API key, limited to sending from Isaly's verified sending domain, and
+  keeps it only as a server-side secret in its environment (`RESEND_API_KEY`). Click tracking is off
+  on that domain, so links in the emails are not rewritten. The privacy page lists the email
+  provider once the app sends email.
 - Transactional mail the user needs to receive (for example invoices) is not marketing; keep the
   distinction explicit in the app.
 

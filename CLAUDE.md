@@ -4,7 +4,7 @@ Guidance for Claude Code when working in this repository.
 
 ## What this is
 
-`@isaly/app-foundation`: code shared by every Isaly app (Auto Job Radar, Isaly Books, Snap & Savor
+`@isaly/app-foundation`: code shared by every Isaly app (Auto Job Radar, Isaly Books, Isaly Food
 and the others in the `Isaly-web` organization). See `README.md` for the contents, how apps install
 it and how a release is made.
 

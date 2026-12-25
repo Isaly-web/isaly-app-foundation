@@ -210,7 +210,8 @@ selling them is built.
 - **Lifecycle.** Cancelling takes effect at the end of the paid period. After a failed payment the
   plan stays on for a documented grace period, the payer is told how to fix it, and the unit then
   moves to Free by itself. Pausing, where offered, has a maximum length and ends by itself. Users
-  are reminded before a free period ends (in the app; by email or push only if they allow it).
+  are reminded before a free period ends: in the app, and by push or email only if they allow it.
+  The exception is a one-time service email to the plan's owner, which needs no setting (see Email).
 - **Nothing is deleted when a plan lapses.** A lower plan only gates: it hides or limits, it never
   removes the user's data.
 - **Account deletion and payer changes.** "Radera mina uppgifter" first ends any subscription the
@@ -351,9 +352,10 @@ selling them is built.
 
 ## Email
 
-- Every email that can be unsubscribed from (that is, not an authentication email) has a
-  per-address unsubscribe token, a link to the public `/unsubscribe` page, and the headers
-  `List-Unsubscribe` and `List-Unsubscribe-Post: List-Unsubscribe=One-Click` (RFC 8058).
+- Every email that can be unsubscribed from (that is, not an authentication or
+  service email) has a per-address unsubscribe token, a link to the public `/unsubscribe` page, and
+  the headers `List-Unsubscribe` and `List-Unsubscribe-Post: List-Unsubscribe=One-Click` (RFC
+  8058).
 - Suppressed addresses are never emailed.
 - Each app sends with its own API key, limited to sending from Isaly's verified sending domain, and
   keeps it only as a server-side secret in its environment (`RESEND_API_KEY`). Click tracking is off
@@ -361,6 +363,11 @@ selling them is built.
   provider once the app sends email.
 - Transactional mail the user needs to receive (for example invoices) is not marketing; keep the
   distinction explicit in the app.
+- A one-time service email without prices or offers may be sent to the plan's owner without a
+  separate setting or an unsubscribe link, for example that a free period is about to end. It says
+  only what changes and when, and may link to the account page. The code states that it is
+  transactional, and a test checks that it contains no prices or sales text. An email that also
+  sells the paid plan is marketing and follows the unsubscribe rule above.
 
 ## Webhooks and cron
 

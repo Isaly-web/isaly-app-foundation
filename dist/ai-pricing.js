@@ -27,6 +27,10 @@ export const AI_MODEL_PRICES = {
     // Anthropic Claude. Not confirmed: from Anthropic's model list (2026-12-13). Check
     // claude.com/pricing.
     "claude-sonnet-5": { inputUsdPerMTok: 2, outputUsdPerMTok: 10, confirmed: false },
+    // Not confirmed: from Anthropic's model list (2026-12-10). The dated name is the same model.
+    "claude-sonnet-4-6": { inputUsdPerMTok: 3, outputUsdPerMTok: 15, confirmed: false },
+    "claude-haiku-4-5": { inputUsdPerMTok: 1, outputUsdPerMTok: 5, confirmed: false },
+    "claude-haiku-4-5-20251001": { inputUsdPerMTok: 1, outputUsdPerMTok: 5, confirmed: false },
 };
 export function aiModelPrice(model) {
     if (!model)

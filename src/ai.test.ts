@@ -35,6 +35,13 @@ describe("AI model prices", () => {
 });
 
 describe("estimateAiCostUsd", () => {
+  it("prices Claude Haiku 4.5 the same with and without the date in its name", () => {
+    const counts = { inputTokens: 1_000_000, outputTokens: 100_000 };
+    expect(estimateAiCostUsd("claude-haiku-4-5", counts)).toBe(1.5);
+    expect(estimateAiCostUsd("claude-haiku-4-5-20251001", counts)).toBe(1.5);
+    expect(estimateAiCostUsd("claude-sonnet-4-6", counts)).toBe(4.5);
+  });
+
   it("bills thinking tokens as output", () => {
     // gemini-3.1-flash-lite: $0.25 in, $1.50 out per million.
     expect(

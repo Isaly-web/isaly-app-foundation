@@ -4,7 +4,7 @@ Code shared by every Isaly app (`@isaly/app-foundation`). It holds the parts of 
 "Isaly App Foundation" rules that must behave the same in every app, so they are written and tested
 once instead of copied per app.
 
-The full list of Foundation rules (shared account, sign-in, help, legal, public pages and
+The full list of Foundation rules (app names, shared account, sign-in, help, legal, public pages and
 discoverability, email, webhooks, domains, analytics, PRs and CI) is in
 [`FOUNDATION.md`](FOUNDATION.md). That file is the single source: apps link to it instead of
 copying it.

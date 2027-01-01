@@ -313,6 +313,8 @@ selling them is built.
 - **Trials and unpaid access.** A trial (or a beta period) may give the paid plan's features, but
   not its AI allowance: unpaid use has its own, smaller allowance (see AI limits).
   Starting to pay during a trial keeps the free days that are left where the provider allows it.
+  Someone who deletes their app data and comes back gets a new trial: nothing is kept after the
+  deletion to prevent it.
 - **Lifecycle.** Cancelling takes effect at the end of the paid period. After a failed payment the
   plan stays on for a documented grace period, the payer is told how to fix it, and the unit then
   moves to Free by itself. Pausing, where offered, has a maximum length and ends by itself. Users
@@ -322,8 +324,9 @@ selling them is built.
   removes the user's data.
 - **Account deletion and payer changes.** "Radera mina uppgifter" first ends any subscription the
   person pays for, and fails closed: if the provider cannot be reached, nothing is deleted and the
-  person can try again. Nobody is charged for a unit they no longer run, and nobody sees or
-  inherits another person's payment method.
+  person can try again. Paid time that is left is not refunded, except under the right of withdrawal,
+  and the app says so before the deletion. Nobody is charged for a unit they no longer run, and
+  nobody sees or inherits another person's payment method.
 - **Right of withdrawal.** The app implements the right of withdrawal exactly as the terms state it
   (the period, and what is refunded once a payment has been taken), and confirms it by email. The
   terms text is Isaly's (see Legal). The shared rules:
@@ -415,6 +418,9 @@ selling them is built.
 - Every public app has `/privacy`, `/terms` and a public support path, linked from the footer and
   from the sign-up and login page.
 - The privacy page lists only subprocessors the code actually uses.
+- The wording shared by every app is in [`LEGAL-TEXTS.md`](LEGAL-TEXTS.md): the terms and the privacy
+  policy, with the texts for paid plans and the points that are still open. Start from it, and keep
+  only what is true for the app. To change a shared text, change it there first.
 - Legal facts Isaly has not supplied stay as visible `[TODO: …]` markers. Do not replace a marker
   with invented legal text.
 

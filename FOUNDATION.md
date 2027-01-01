@@ -21,43 +21,45 @@ Status per app (what is done, what is open) is kept in the platform repository, 
 Applies to every new app, and to an existing app when it is renamed. It does not rename anything by
 itself: an app keeps its name until the project owner decides otherwise.
 
-- **Pattern: `Isaly` and one everyday word** for what the app helps with, for example Isaly Food and
-  Isaly Books. The word is short (at most six letters where possible), easy to say in Swedish and
-  English, and describes the area rather than one feature or technology: no "AI", "app", "smart" or
-  version number.
+- **Pattern: one everyday word** for what the app helps with, for example Food or Books, without
+  "Isaly" in front. The word is short (at most six letters where possible), easy to say in Swedish
+  and English, and describes the area rather than one feature or technology: no "AI", "app",
+  "smart" or version number.
+- **Isaly is the company, not part of the name.** It is shown as the company behind the app in the
+  footer, on the privacy page and terms, and in emails.
 - **Same name in every language.** The name is never translated, abbreviated or inflected. What the
   app does is explained by the tagline, which is translated.
 - **Before a name is chosen,** check that no other Isaly app uses the word, that the subdomain is
   free, and that no known product or registered trademark in the same field has the name. The
   project owner approves it.
-- **The technical names follow from the word.** With Isaly Food as the example:
+- **The technical names follow from the word.** With the word Food as the example:
 
   | Where                                                 | Form                 | Example         |
   | ----------------------------------------------------- | -------------------- | --------------- |
-  | Everything users see                                  | `Isaly <Word>`       | Isaly Food      |
+  | Everything users see                                  | `<Word>`             | Food            |
   | Repository, hosting project, `name` in `package.json` | `isaly-<word>`       | `isaly-food`    |
   | Production domain                                     | `<word>.isaly.se`    | `food.isaly.se` |
   | New Postgres schema, analytics and feedback slug      | `<word>`, snake_case | `food`          |
 
   The domain has one label before `isaly.se`, without dots or hyphens. Technical names are lower
-  case without å, ä or ö. Isaly Food itself was renamed and keeps its older schema name (see below).
+  case without å, ä or ö. Repository and hosting names keep "isaly-":
+  users do not see them, and a bare word says too little there.
 
 - **One constant in the code.** The name is `APP_NAME` in `src/lib/app-config.ts`. New code reads it
   from there. Files that cannot, such as the manifest and `offline.html`, repeat it exactly.
-- **Where the full name is used:**
+- **Where the name is used:**
   - header, sign-in page, help centre, privacy page and terms;
   - footer: `© <year> Isaly · <app name>`;
   - page titles: `<app name> – <tagline>` on the landing page, the page's own title followed by the
     app name everywhere else;
   - `og:site_name` and the name in structured data;
   - manifest: `name` is the app name, optionally followed by the tagline. `short_name` is the app
-    name, or only the word if the name is longer than 12 characters, because phones cut longer
-    labels;
+    name alone, at most 12 characters, because phones cut longer labels;
   - email sender: `<app name> <address>`.
-- **Plans** are named after the app, for example "Isaly Food Pro", on receipts and wherever the app
-  is not obvious from the page.
-- **In documentation, issues and status reports** use the full name too, not a nickname or an
-  earlier name.
+- **Plans** are named after the app, for example "Food Pro", on receipts and wherever the app is
+  not obvious from the page.
+- **In documentation, issues and status reports** use the app's name too, not a nickname or
+  an earlier name.
 - **Renaming an app** is the project owner's decision and is done in one go:
   - Change every place in the list above, the help centre and the legal pages (with a new "last
     updated" date), then search the repository for the old name.

@@ -100,6 +100,7 @@ Status per app (what is done, what is open) is kept in the platform repository, 
 
 Applies to every app that makes AI requests on a user's behalf. Users can always see how much AI
 use they have, how much they have used and why a request was carried out or refused.
+How much AI each plan gets, and what happens at the limit, is in the next section, AI limits.
 
 - **One entry, checked on the server.** Every AI request goes through the app's shared AI gateway,
   which respects the app's global request budget and fails closed. Allowances are enforced on the
@@ -118,28 +119,11 @@ use they have, how much they have used and why a request was carried out or refu
 - **Resend only what the provider says to retry.** A provider answer that means "briefly
   unavailable" (HTTP 500, 502, 503, 504; Anthropic 529) may be sent once more within the feature's
   time limit, as the same call. Never resend a timeout, a 429, another 4xx or an unusable answer.
-- **Reserve before sending.** A request takes its place in the allowance in one atomic step (a
-  database function under a lock, or an equivalent conditional write) before anything is sent to
-  the provider, so concurrent requests can never take more places than the allowance has. A
-  request refused before it is sent costs the user nothing.
-- **Only successful calls count, and never twice.** A provider error, a timeout, a refusal by the
-  global budget or an answer the feature cannot use does not count. Each call has one id: a
-  gateway resend belongs to the same call. A reservation that is never finished expires and stops
-  counting.
 - **Record every call.** User, the unit the allowance belongs to (user, household or
   organisation), plan or tier, feature, the model that actually answered, input tokens, output
   tokens (and reasoning tokens where the provider reports them), total tokens, attempts, time,
   status and a categorical failure reason. Token counts come from the provider's response, never
   from estimates. Never store a prompt, an image, an answer or provider error text.
-- **Calls and tokens are two measures.** Allowances count calls. Token-based limits are introduced
-  only after a written proposal of their consequences has been approved.
-- **Allowances follow the plan.** The limits per plan have one definition (configuration or a code
-  constant), and the pricing page shows the same numbers. Nothing is unlimited. A plan change
-  applies from the next request. Where a feature can run on more than one model, each model has
-  its own allowance per plan: the app checks the model it intends to use, may switch only to a
-  model the plan includes that is not more expensive, and records the model that answered.
-- **Reset.** Allowances run per calendar month in one documented time zone, and the app shows the
-  reset date.
 - **Privacy.** The usage records are server-only (no privileges for the API roles). A user sees
   their own usage, or the totals of the household or organisation the allowance belongs to, never
   another person's calls.
@@ -147,10 +131,6 @@ use they have, how much they have used and why a request was carried out or refu
   limit with a progress bar and what is left (or "limit reached" / "not in your plan"); tokens in
   and out; tokens per model; the period's total tokens; the reset date; and a short explanation of
   the difference between calls and tokens. The help centre explains it too.
-- **Messages where the action is.** Next to the AI action, without blocking the normal flow: only a
-  few left, limit reached (with the reset date), not in the plan, and which model was used instead
-  when the app switched. A technical failure says to try again later and that nothing was counted.
-  Provider errors and plan limits are separate messages. All in every UI language.
 - **Operator insight.** Telemetry per call with feature, model, outcome, token counts and an
   estimated cost from a per-model price table whose prices are marked as confirmed or not (never
   user content). The price table is shared: `AI_MODEL_PRICES` and `estimateAiCostUsd` in
@@ -161,6 +141,77 @@ use they have, how much they have used and why a request was carried out or refu
 - **Tests.** At least: a full allowance, one nearly used up, one used up, the switch to another
   model (if the app has one), every model used up, a provider failure, concurrent requests against
   a real database, a new month, a plan change and token counts that differ between models.
+
+## AI limits
+
+Applies to every app with AI features, together with "AI usage and quotas" above. Each app sets its
+own numbers; how the limits work is the same everywhere.
+
+- **Two limits, and a request must pass both.**
+  - The **allowance**: successful calls per feature and calendar month, for the one who has the plan
+    (the user, or the person who pays for the household or organisation). Everyone who uses AI
+    under that plan shares it, and a second household under the same payer adds nothing to it.
+  - The **app-wide budget**: a ceiling for all users together that protects against runaway cost.
+    It has a safe default in code and can be changed with a server environment variable.
+- **One definition.** The allowances are one table in code, plan level by feature, in a file without
+  server or browser dependencies. The server check, the usage view, the pricing page, the help
+  centre and emails all read it; no number is typed a second time. 0 means "not in the plan".
+  Nothing is unlimited, on any plan.
+- **Plan levels.** At least Free, trial and each paid plan. The level comes from the app's one plan
+  function, read on the server for every call, so a plan change applies from the next request. Only
+  a plan that is being paid for (also one cancelled but not yet ended) gets the paid allowance.
+  Pro without payment (a trial or a free period) gets its own allowance, higher than Free and lower
+  than paid Pro, and the usage view says so.
+- **Calls and tokens are two measures.** Allowances count calls. Tokens are shown and recorded for
+  insight and cost, and stop nothing. Token-based limits are introduced only after a written
+  proposal of their consequences has been approved.
+- **More than one model.** Where a feature can run on more than one model, each model has its own
+  allowance per plan: the app checks the model it intends to use, may switch only to a model the
+  plan includes that is not more expensive, and records the model that answered.
+- **The order of a call:**
+  1. Do everything that needs no AI first: sign-in, role, consent, input checks, and a saved
+     result that still applies. None of it takes a place in the allowance.
+  2. Read the plan level and its limit. 0 stops here as "not in the plan".
+  3. Reserve a place in one atomic step (a database function under a lock, or an equivalent
+     conditional write). Calls in progress hold a place, so concurrent requests can never take more
+     places than the allowance has. The app-wide budget is reserved in the same atomic way.
+  4. Send the request through the gateway.
+  5. Close the reservation as succeeded or failed, also when the code throws. One that is never
+     closed expires after 5 minutes and stops counting.
+- **Fail closed.** If the plan, the usage or the budget cannot be read, nothing is sent.
+- **Only successful calls count, and never twice.** A refusal, a provider error, a timeout, a stop by
+  the app-wide budget or an answer the feature cannot use costs the user nothing. Each call has one
+  id, and a gateway resend belongs to the same call.
+- **Reset.** Allowances start again at 00:00 UTC on the 1st of each month. The app shows the date.
+  Unused calls are not carried over.
+- **Messages where the action is.** Next to the AI action, in every UI language, without blocking the
+  normal flow. Plan limits and technical problems are never the same message:
+
+  | State           | When                                       | What the user is told                            |
+  | --------------- | ------------------------------------------ | ------------------------------------------------ |
+  | Plenty left     | –                                          | Nothing                                          |
+  | Few left        | The last part of the allowance             | How many are left, with a link to the usage view |
+  | Limit reached   | The allowance is used up                   | That it is used up, and the date it starts again |
+  | Not in the plan | The limit is 0                             | That the feature is not in the plan              |
+  | AI unavailable  | App-wide budget used up, or a check failed | To try again later, and that nothing was counted |
+  | AI failed       | Provider error, timeout or unusable answer | To try again later, and that nothing was counted |
+
+  If the app switched to another model, it says which one.
+
+- **The app works without AI.** At the limit only the AI action stops. Where a result can be made
+  without AI (for example a rule-based summary), the app shows that instead of an error.
+- **Setting and changing the numbers.** Isaly decides them per app. They start from the measured cost
+  per call and the plan's price, and are checked against real use per plan and feature (average,
+  highest, cost) after launch. A change is made in the one table, and the texts follow.
+- **Up to each app:** the numbers, the period and size of the app-wide budget, when "few left"
+  starts, and the HTTP status codes.
+- **Reference implementations:** Coop Chronicle (allowance per payer, shared by households):
+  `src/lib/plan.ts` (table and levels), `src/lib/ai-quota.ts` (reserve and close),
+  `src/lib/ai-gateway.server.ts` (app-wide budget), `src/lib/ai-usage.ts`,
+  `src/components/ai-quota-notice.tsx` and `docs/ai-gateway.md`. Isaly Food (allowance per user):
+  `src/lib/ai-plan.ts` (table and levels), `src/server/ai/shared/ai-quota.ts`,
+  `src/server/ai/shared/ai-gateway.ts`, `src/lib/ai-usage.ts`, `src/lib/ai-quota-messages.ts` and
+  `docs/ai-cost-check.sql` (use and cost per plan).
 
 ## Plans, subscriptions and payments
 
@@ -205,7 +256,7 @@ selling them is built.
   - Cancelling refunds no unused time, except where the law requires it or under the right of
     withdrawal.
 - **Trials and unpaid access.** A trial (or a beta period) may give the paid plan's features, but
-  not its AI allowance: unpaid use has its own, smaller allowance (see AI usage and quotas).
+  not its AI allowance: unpaid use has its own, smaller allowance (see AI limits).
   Starting to pay during a trial keeps the free days that are left where the provider allows it.
 - **Lifecycle.** Cancelling takes effect at the end of the paid period. After a failed payment the
   plan stays on for a documented grace period, the payer is told how to fix it, and the unit then

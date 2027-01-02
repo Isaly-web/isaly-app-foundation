@@ -21,10 +21,10 @@ Status per app (what is done, what is open) is kept in the platform repository, 
 Applies to every new app, and to an existing app when it is renamed. It does not rename anything by
 itself: an app keeps its name until the project owner decides otherwise.
 
-- **Pattern: one everyday word** for what the app helps with, for example Books, without
-  "Isaly" in front. The word is short (at most six letters where possible), easy to say in Swedish
-  and English, and describes the area rather than one feature or technology: no "AI", "app",
-  "smart" or version number.
+- **Pattern: one short, distinctive word,** everyday or made up, without "Isaly" in front, for
+  example Books, Bodythread or Meritfyr. The word has at most 12 letters, is easy to say in Swedish
+  and English, and suits the whole area the app helps with rather than one feature or technology:
+  no "AI", "app", "smart" or version number.
 - **Isaly is the company, not part of the name.** It is shown as the company behind the app in the
   footer, on the privacy page and terms, and in emails.
 - **Same name in every language.** The name is never translated, abbreviated or inflected. What the

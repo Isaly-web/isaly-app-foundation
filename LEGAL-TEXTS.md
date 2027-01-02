@@ -2,7 +2,7 @@
 
 The standard wording for `/terms` and `/privacy` in every Isaly app. The rules are in
 [`FOUNDATION.md`](FOUNDATION.md#legal); this file holds the texts they refer to. They come from the
-texts Isaly approved for Coop Chronicle and Food. **No lawyer has reviewed them.**
+texts Isaly approved for Coop Chronicle and Bodythread. **No lawyer has reviewed them.**
 
 How to use them:
 

@@ -87,6 +87,22 @@ itself: an app keeps its name until the project owner decides otherwise.
   Self-service is immediate; a support request is handled within 30 days; the shared Isaly login
   stays unless the person asks for removal in all apps (also handled within 30 days). Data the app
   must keep by law (for example bookkeeping) is not deleted, and the privacy policy says so.
+  It behaves the same way in every app (reference implementation: Coop Chronicle,
+  `src/routes/_authenticated/app.konto.tsx` and `src/lib/account.functions.ts`):
+  - **Confirmation.** The button opens a dialog that says what is deleted, that it cannot be undone
+    and that the person is signed out. The person types a word, `RADERA` in Swedish and `DELETE` in
+    English, before the red delete button can be pressed. Closing the dialog clears the word.
+  - **Warning for whoever pays.** A person with a paid subscription also sees, in the dialog and in
+    the warning colour, that the subscription ends at once and that time already paid for is not
+    refunded. Someone who wants to use the right of withdrawal does that first.
+  - **Order.** The subscription ends first; if that fails, nothing is deleted. The rows are deleted
+    in one database transaction. Files are deleted either before the rows, where a failure stops the
+    deletion so that the person can try again, or after them, where the person is told to contact
+    support if any file is left. A failure is never silent.
+  - **What stays.** The shared Isaly login, feedback and usage statistics, and data that other
+    members share with the person (for example a household). The app and the privacy policy say so.
+  - **Afterwards** the person is signed out in this browser only, and a message confirms the deletion.
+  - The help centre describes the same steps.
 - Any Supabase client an app creates must pass the app's own schema; the default schema belongs to
   another app.
 

@@ -21,10 +21,10 @@ Status per app (what is done, what is open) is kept in the platform repository, 
 Applies to every new app, and to an existing app when it is renamed. It does not rename anything by
 itself: an app keeps its name until the project owner decides otherwise.
 
-- **Pattern: one everyday word** for what the app helps with, for example Food or Books, without
-  "Isaly" in front. The word is short (at most six letters where possible), easy to say in Swedish
-  and English, and describes the area rather than one feature or technology: no "AI", "app",
-  "smart" or version number.
+- **Pattern: one short, distinctive word,** everyday or made up, without "Isaly" in front, for
+  example Books, Bodythread or Meritfyr. The word has at most 12 letters, is easy to say in Swedish
+  and English, and suits the whole area the app helps with rather than one feature or technology:
+  no "AI", "app", "smart" or version number.
 - **Isaly is the company, not part of the name.** It is shown as the company behind the app in the
   footer, on the privacy page and terms, and in emails.
 - **Same name in every language.** The name is never translated, abbreviated or inflected. What the
@@ -32,14 +32,14 @@ itself: an app keeps its name until the project owner decides otherwise.
 - **Before a name is chosen,** check that no other Isaly app uses the word, that the subdomain is
   free, and that no known product or registered trademark in the same field has the name. The
   project owner approves it.
-- **The technical names follow from the word.** With the word Food as the example:
+- **The technical names follow from the word.** With the word Books as the example:
 
-  | Where                                                 | Form                 | Example         |
-  | ----------------------------------------------------- | -------------------- | --------------- |
-  | Everything users see                                  | `<Word>`             | Food            |
-  | Repository, hosting project, `name` in `package.json` | `isaly-<word>`       | `isaly-food`    |
-  | Production domain                                     | `<word>.isaly.se`    | `food.isaly.se` |
-  | New Postgres schema, analytics and feedback slug      | `<word>`, snake_case | `food`          |
+  | Where                                                 | Form                 | Example          |
+  | ----------------------------------------------------- | -------------------- | ---------------- |
+  | Everything users see                                  | `<Word>`             | Books            |
+  | Repository, hosting project, `name` in `package.json` | `isaly-<word>`       | `isaly-books`    |
+  | Production domain                                     | `<word>.isaly.se`    | `books.isaly.se` |
+  | New Postgres schema, analytics and feedback slug      | `<word>`, snake_case | `books`          |
 
   The domain has one label before `isaly.se`, without dots or hyphens. Technical names are lower
   case without å, ä or ö. Repository and hosting names keep "isaly-":
@@ -56,7 +56,7 @@ itself: an app keeps its name until the project owner decides otherwise.
   - manifest: `name` is the app name, optionally followed by the tagline. `short_name` is the app
     name alone, at most 12 characters, because phones cut longer labels;
   - email sender: `<app name> <address>`.
-- **Plans** are named after the app, for example "Food Pro", on receipts and wherever the app is
+- **Plans** are named after the app, for example "Books Pro", on receipts and wherever the app is
   not obvious from the page.
 - **In documentation, issues and status reports** use the app's name too, not a nickname or
   an earlier name.
@@ -279,7 +279,7 @@ own numbers; how the limits work is the same everywhere.
 - **Reference implementations:** Coop Chronicle (allowance per payer, shared by households):
   `src/lib/plan.ts` (table and levels), `src/lib/ai-quota.ts` (reserve and close),
   `src/lib/ai-gateway.server.ts` (app-wide budget), `src/lib/ai-usage.ts`,
-  `src/components/ai-quota-notice.tsx` and `docs/ai-gateway.md`. Isaly Food (allowance per user):
+  `src/components/ai-quota-notice.tsx` and `docs/ai-gateway.md`. Bodythread (allowance per user):
   `src/lib/ai-plan.ts` (table and levels), `src/server/ai/shared/ai-quota.ts`,
   `src/server/ai/shared/ai-gateway.ts`, `src/lib/ai-usage.ts`, `src/lib/ai-quota-messages.ts` and
   `docs/ai-cost-check.sql` (use and cost per plan).
@@ -383,7 +383,7 @@ selling them is built.
   `src/lib/billing.functions.ts` (Checkout and portal), `src/lib/stripe-webhook.functions.ts` with
   the route `src/routes/api/public/hooks/stripe.ts`, `src/lib/billing-lifecycle.ts`,
   `src/lib/withdrawal.ts`, `src/components/subscription-card.tsx` and `docs/stripe-billing-plan.md`.
-  For the withdrawal function and its receipt: Isaly Food, `src/lib/withdrawal.ts`,
+  For the withdrawal function and its receipt: Bodythread, `src/lib/withdrawal.ts`,
   `src/lib/withdrawal.functions.ts`, `src/lib/withdrawal-email.ts` and
   `src/components/WithdrawalSection.tsx`.
 
